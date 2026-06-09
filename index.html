@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nodus — Regulatory Reporting Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Geist+Mono:wght@300;400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0f14;--ink-soft:#3a3d47;--ink-dim:#7a7f8e;--rule:rgba(13,15,20,0.1);--rule-s:rgba(13,15,20,0.18);--canvas:#f7f6f3;--paper:#ffffff;--accent:#0d2966;--accent-d:rgba(13,41,102,0.07);--warm:#c9a050;--green:#1a6644;--red:#8b2020;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;}
+body{background:var(--canvas);color:var(--ink);font-family:'Geist',sans-serif;font-weight:300;overflow-x:hidden;}
+.lbl{font-family:'Geist Mono',monospace;font-size:0.67rem;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-dim);}
+.lbl.ac{color:var(--accent);}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:300;letter-spacing:-0.02em;line-height:1.07;color:var(--ink);}
+h1{font-size:clamp(3rem,5.5vw,6.2rem);}
+h2{font-size:clamp(2.2rem,3.8vw,4rem);}
+p{font-size:0.93rem;line-height:1.8;color:var(--ink-soft);font-weight:300;}
+hr.r{border:none;border-top:1px solid var(--rule-s);}
+
+/* LANG TOGGLE */
+.lang-toggle{display:flex;align-items:center;gap:0;border:1px solid var(--rule-s);border-radius:2px;overflow:hidden;}
+.lt-btn{padding:.3rem .7rem;font-family:'Geist Mono',monospace;font-size:.62rem;letter-spacing:.1em;font-weight:400;color:var(--ink-dim);background:transparent;border:none;cursor:pointer;transition:all .15s;}
+.lt-btn.active{background:var(--ink);color:var(--canvas);}
+.lt-sep{width:1px;height:16px;background:var(--rule-s);}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;background:rgba(247,246,243,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--rule);transition:border-color .3s;}
+.ni{max-width:1280px;margin:0 auto;padding:0 5rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:500;color:var(--ink);text-decoration:none;letter-spacing:-0.03em;}
+.logo sup{font-family:'Geist Mono',monospace;font-size:.42rem;letter-spacing:.15em;color:var(--accent);vertical-align:super;margin-left:.1rem;}
+.nl{display:flex;align-items:center;gap:2rem;}
+.nl a{font-size:.77rem;font-weight:400;color:var(--ink-soft);text-decoration:none;transition:color .15s;}
+.nl a:hover{color:var(--ink);}
+.nl .cta{padding:.52rem 1.35rem;background:var(--ink);color:var(--canvas)!important;border-radius:2px;font-size:.72rem!important;font-weight:500!important;transition:background .2s!important;}
+.nl .cta:hover{background:var(--accent)!important;}
+
+/* HERO */
+.hero{padding-top:64px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:var(--paper);border-bottom:1px solid var(--rule-s);}
+.hi{max-width:1280px;margin:0 auto;padding:5rem 5rem 6rem;display:grid;grid-template-columns:7fr 5fr;gap:6rem;align-items:end;}
+.eye{display:flex;align-items:center;gap:1.2rem;margin-bottom:2.5rem;}
+.eye-line{width:32px;height:1px;background:var(--accent);}
+h1.ht{margin-bottom:2.5rem;}
+h1.ht em{font-style:italic;color:var(--accent);}
+.hb{max-width:520px;font-size:1rem;line-height:1.85;color:var(--ink-soft);margin-bottom:3rem;}
+.ha{display:flex;gap:1.5rem;align-items:center;}
+.btn-p{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 2rem;background:var(--ink);color:var(--canvas);font-family:'Geist',sans-serif;font-size:.77rem;font-weight:500;letter-spacing:.04em;text-decoration:none;border-radius:2px;transition:background .2s;}
+.btn-p:hover{background:var(--accent);}
+.btn-t{font-size:.77rem;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-s);}
+.btn-t:hover{color:var(--ink);}
+
+/* Cost card */
+.cc{background:var(--canvas);border:1px solid var(--rule-s);padding:2.5rem;}
+.cl{display:flex;justify-content:space-between;align-items:baseline;padding:.9rem 0;border-bottom:1px solid var(--rule);}
+.cl:last-of-type{border-bottom:none;}
+.cn{font-size:.81rem;color:var(--ink-soft);}
+.cv{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;letter-spacing:-.02em;}
+.cv.r{color:var(--red);}
+.cv.g{color:var(--green);}
+.cd{border:none;border-top:2px solid var(--ink);margin:.5rem 0;}
+.cf{margin-top:1.1rem;font-family:'Geist Mono',monospace;font-size:.58rem;color:var(--ink-dim);letter-spacing:.07em;line-height:1.6;}
+
+/* PROOF BAR */
+.pb{background:var(--ink);}
+.pbi{max-width:1280px;margin:0 auto;padding:0 5rem;display:grid;grid-template-columns:repeat(4,1fr);border-left:1px solid rgba(255,255,255,.07);}
+.ps{padding:3rem 2rem;border-right:1px solid rgba(255,255,255,.07);}
+.pn{font-family:'Cormorant Garamond',serif;font-size:3.4rem;font-weight:300;color:#fff;letter-spacing:-.03em;line-height:1;margin-bottom:.4rem;}
+.pn span{font-size:1.4rem;color:rgba(255,255,255,.4);}
+.pl{font-size:.77rem;color:rgba(255,255,255,.45);line-height:1.5;}
+
+/* PROBLEM */
+.prob{background:var(--canvas);padding:7rem 0;}
+.pinn{max-width:1280px;margin:0 auto;padding:0 5rem;display:grid;grid-template-columns:1fr 1fr;gap:8rem;align-items:start;}
+.ph{position:sticky;top:90px;}
+.ph h2{margin:1.5rem 0 2rem;}
+.pit{padding:2.5rem 0;border-bottom:1px solid var(--rule-s);display:grid;grid-template-columns:44px 1fr;gap:1.8rem;}
+.pit:first-child{border-top:1px solid var(--rule-s);}
+.pix{font-family:'Geist Mono',monospace;font-size:.63rem;color:var(--ink-dim);padding-top:.15rem;}
+.pit h4{font-family:'Geist',sans-serif;font-size:.9rem;font-weight:500;color:var(--ink);margin-bottom:.55rem;}
+.pit p{font-size:.83rem;line-height:1.75;}
+
+/* SOLUTION */
+.sol{background:var(--paper);padding:7rem 0;}
+.sinn{max-width:1280px;margin:0 auto;padding:0 5rem;}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:8rem;margin-bottom:5rem;align-items:end;}
+.sh h2{margin-top:1.5rem;}
+.steps{border-top:1px solid var(--rule-s);}
+.st{display:grid;grid-template-columns:80px 1fr 1fr;gap:3rem;padding:3rem 0;border-bottom:1px solid var(--rule);align-items:start;}
+.si{font-family:'Geist Mono',monospace;font-size:.63rem;color:var(--ink-dim);letter-spacing:.1em;padding-top:.15rem;}
+.sm h3{font-family:'Geist',sans-serif;font-size:.97rem;font-weight:500;color:var(--ink);margin-bottom:.55rem;letter-spacing:-.01em;line-height:1.3;}
+.sm p{font-size:.83rem;line-height:1.75;}
+.badge{display:inline-block;padding:.22rem .55rem;background:var(--accent-d);border:1px solid rgba(13,41,102,.14);font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.1em;color:var(--accent);margin-bottom:.4rem;margin-right:.25rem;}
+.snote{margin-top:.9rem;font-size:.76rem;color:var(--ink-dim);font-style:italic;line-height:1.5;}
+.hv{background:var(--ink);padding:2.5rem 3rem;margin-top:3rem;display:grid;grid-template-columns:auto 1fr;gap:2.5rem;align-items:center;}
+.hvi{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:rgba(255,255,255,.25);line-height:1;}
+.hv h4{font-family:'Geist',sans-serif;font-size:.88rem;font-weight:500;color:#fff;margin-bottom:.4rem;}
+.hv p{font-size:.81rem;color:rgba(255,255,255,.5);line-height:1.7;}
+
+/* VALUE */
+.val{background:var(--canvas);padding:7rem 0;}
+.vinn{max-width:1280px;margin:0 auto;padding:0 5rem;}
+.vh{margin-bottom:5rem;max-width:620px;}
+.vh h2{margin:1.5rem 0 1.5rem;}
+.vg{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule-s);border-left:1px solid var(--rule-s);}
+.vc{padding:2.8rem 2.2rem;border-right:1px solid var(--rule-s);border-bottom:1px solid var(--rule-s);background:var(--paper);transition:background .25s;}
+.vc:hover{background:var(--accent-d);}
+.vn{font-family:'Cormorant Garamond',serif;font-size:3.1rem;font-weight:300;letter-spacing:-.03em;line-height:1;margin-bottom:.4rem;}
+.vn span{font-size:1.2rem;color:var(--ink-soft);}
+.vc h4{font-family:'Geist',sans-serif;font-size:.83rem;font-weight:500;margin-bottom:.5rem;margin-top:.8rem;}
+.vc p{font-size:.77rem;line-height:1.7;}
+.roi{margin-top:3.5rem;padding:3.5rem;background:var(--paper);border:1px solid var(--rule-s);display:grid;grid-template-columns:1fr 1fr;gap:5rem;}
+.roi h3{font-family:'Geist',sans-serif;font-size:.93rem;font-weight:500;margin:1.2rem 0;letter-spacing:-.01em;line-height:1.3;}
+.rt{width:100%;border-collapse:collapse;}
+.rt tr{border-bottom:1px solid var(--rule);}
+.rt tr:last-child{border-bottom:2px solid var(--ink);}
+.rt td{padding:.72rem 0;font-size:.81rem;color:var(--ink-soft);}
+.rt td:last-child{text-align:right;font-family:'Geist Mono',monospace;font-size:.77rem;color:var(--ink);}
+.rt tr.tot td{font-weight:500;color:var(--ink);padding-top:1rem;}
+.rt tr.tot td:last-child{color:var(--green);font-size:.86rem;}
+.roi-fn{margin-top:1rem;font-family:'Geist Mono',monospace;font-size:.58rem;color:var(--ink-dim);letter-spacing:.06em;line-height:1.6;}
+
+/* CONTACT */
+.ctsec{background:var(--paper);}
+.ctg{display:grid;grid-template-columns:5fr 7fr;min-height:90vh;}
+.ctl{background:var(--ink);padding:7rem 4rem;display:flex;flex-direction:column;justify-content:space-between;}
+.ctl h2{color:#fff;font-size:clamp(1.9rem,3vw,3.1rem);margin-top:1.5rem;margin-bottom:2rem;}
+.ctl h2 em{color:rgba(255,255,255,.3);}
+.ctb{font-size:.87rem;color:rgba(255,255,255,.45);line-height:1.8;max-width:360px;}
+.coms{margin-top:3.5rem;display:flex;flex-direction:column;gap:1.8rem;}
+.com{display:flex;gap:1.2rem;align-items:flex-start;}
+.com-dot{width:6px;height:6px;background:var(--warm);border-radius:50%;flex-shrink:0;margin-top:.35rem;}
+.com strong{display:block;font-size:.81rem;font-weight:500;color:#fff;margin-bottom:.2rem;}
+.com span{font-size:.74rem;color:rgba(255,255,255,.38);line-height:1.5;}
+.ctfoot{margin-top:auto;padding-top:4rem;font-family:'Geist Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.18);letter-spacing:.15em;}
+.ctr{padding:7rem 5rem;overflow-y:auto;}
+.ctr .lbl{margin-bottom:2.5rem;}
+
+/* Form */
+.fp{display:flex;align-items:center;gap:0;margin-bottom:3.5rem;}
+.fps{display:flex;align-items:center;gap:.65rem;opacity:.28;transition:opacity .3s;}
+.fps.on{opacity:1;}
+.fpd{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule-s);display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:.63rem;color:var(--ink-dim);flex-shrink:0;transition:all .3s;}
+.fps.on .fpd{background:var(--ink);border-color:var(--ink);color:var(--canvas);}
+.fpl{font-size:.71rem;color:var(--ink-soft);white-space:nowrap;}
+.fps.on .fpl{color:var(--ink);font-weight:500;}
+.fpl-c{flex:1;height:1px;background:var(--rule-s);margin:0 .9rem;min-width:14px;}
+.fs{display:none;}
+.fs.on{display:block;}
+.fst{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--ink);margin-bottom:2.5rem;letter-spacing:-.02em;}
+.fg{margin-bottom:1.9rem;}
+.fl{display:block;font-family:'Geist Mono',monospace;font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:.8rem;}
+.req{color:var(--accent);}
+.og{display:grid;gap:1px;background:var(--rule-s);border:1px solid var(--rule-s);}
+.og.c3{grid-template-columns:repeat(3,1fr);}
+.og.c2{grid-template-columns:repeat(2,1fr);}
+.oi{padding:1.35rem 1.1rem;background:var(--paper);cursor:pointer;transition:background .15s;}
+.oi:hover{background:#f0eeea;}
+.oi.sel{background:var(--ink);}
+.oi-ico{font-size:1.05rem;margin-bottom:.45rem;}
+.oi-t{font-size:.77rem;font-weight:500;color:var(--ink);line-height:1.3;}
+.oi-s{font-size:.63rem;color:var(--ink-dim);margin-top:.2rem;}
+.oi.sel .oi-t{color:rgba(255,255,255,.92);}
+.oi.sel .oi-s{color:rgba(255,255,255,.45);}
+.pr-w{display:flex;flex-direction:column;gap:1px;background:var(--rule-s);border:1px solid var(--rule-s);}
+.pr{display:grid;grid-template-columns:46px 1fr 22px;gap:1.1rem;align-items:center;padding:1.25rem 1.35rem;background:var(--paper);cursor:pointer;transition:background .15s;}
+.pr:hover{background:#f4f3ef;}
+.pr.sel{background:var(--accent-d);}
+.p-ico{font-size:1.15rem;text-align:center;}
+.p-t{font-size:.81rem;font-weight:500;color:var(--ink);margin-bottom:.2rem;}
+.p-d{font-size:.71rem;color:var(--ink-dim);line-height:1.4;}
+.p-ck{width:19px;height:19px;border-radius:50%;border:1px solid var(--rule-s);display:flex;align-items:center;justify-content:center;font-size:.58rem;color:transparent;transition:all .2s;}
+.pr.sel .p-ck{background:var(--ink);border-color:var(--ink);color:var(--canvas);}
+.fi,.fsel,.fta{width:100%;padding:.78rem 1rem;background:var(--paper);border:1px solid var(--rule-s);color:var(--ink);font-family:'Geist',sans-serif;font-size:.83rem;font-weight:300;appearance:none;transition:border-color .2s;border-radius:0;}
+.fi::placeholder,.fta::placeholder{color:var(--ink-dim);}
+.fi:focus,.fsel:focus,.fta:focus{outline:none;border-color:var(--ink);}
+.fsel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%237a7f8e' fill='none' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;}
+.fta{resize:vertical;min-height:78px;}
+.fr-g{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.scg{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--rule-s);border:1px solid var(--rule-s);}
+.sci{padding:1.15rem 1.35rem;background:var(--paper);cursor:pointer;transition:background .15s;display:flex;gap:.75rem;align-items:flex-start;}
+.sci:hover{background:#f4f3ef;}
+.sci.sel{background:var(--accent-d);}
+.scb{width:15px;height:15px;border:1px solid var(--rule-s);flex-shrink:0;margin-top:.15rem;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:transparent;transition:all .15s;}
+.sci.sel .scb{background:var(--ink);border-color:var(--ink);color:var(--canvas);}
+.sc-t{font-size:.79rem;font-weight:500;color:var(--ink);margin-bottom:.2rem;}
+.sc-d{font-size:.67rem;color:var(--ink-dim);}
+.tg-g{display:flex;flex-wrap:wrap;gap:.38rem;}
+.tg{padding:.35rem .82rem;border:1px solid var(--rule-s);font-size:.71rem;font-weight:400;color:var(--ink-soft);background:var(--paper);cursor:pointer;transition:all .15s;}
+.tg:hover{border-color:var(--ink);color:var(--ink);}
+.tg.sel{background:var(--ink);border-color:var(--ink);color:var(--canvas);}
+.slw{margin-top:.5rem;}
+.slvr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem;}
+.slv{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;color:var(--ink);line-height:1;}
+.slu{font-size:.73rem;color:var(--ink-dim);}
+.fsl{width:100%;-webkit-appearance:none;height:2px;background:var(--rule-s);cursor:pointer;margin-bottom:.5rem;}
+.fsl::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ink);border:2px solid var(--canvas);box-shadow:0 0 0 1px var(--ink);}
+.sle{display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:.57rem;color:var(--ink-dim);letter-spacing:.04em;}
+.conr{display:flex;gap:.8rem;align-items:flex-start;}
+.conr input[type=checkbox]{width:14px;height:14px;accent-color:var(--ink);flex-shrink:0;margin-top:.15rem;}
+.conr span{font-size:.72rem;color:var(--ink-dim);line-height:1.5;}
+.fbr{display:flex;gap:1rem;margin-top:2.5rem;align-items:center;}
+.fbn,.fbs{padding:.78rem 1.9rem;border:none;border-radius:0;font-family:'Geist',sans-serif;font-size:.77rem;font-weight:500;cursor:pointer;letter-spacing:.04em;transition:background .2s;}
+.fbn{background:var(--ink);color:var(--canvas);}
+.fbn:hover{background:var(--accent);}
+.fbs{background:var(--accent);color:var(--canvas);}
+.fbs:hover{background:var(--ink);}
+.fbb{padding:.78rem 1.5rem;background:transparent;border:1px solid var(--rule-s);font-family:'Geist',sans-serif;font-size:.74rem;color:var(--ink-soft);cursor:pointer;transition:all .2s;border-radius:0;}
+.fbb:hover{border-color:var(--ink);color:var(--ink);}
+.fsucc{display:none;}
+.fsucc.on{display:block;}
+.sck{width:50px;height:50px;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:1.8rem;}
+.sct{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;color:var(--ink);margin-bottom:.9rem;}
+.scp{font-size:.84rem;color:var(--ink-soft);line-height:1.8;max-width:420px;}
+.scm{margin-top:2.5rem;border-top:1px solid var(--rule-s);padding-top:2rem;display:flex;flex-direction:column;gap:.8rem;}
+.scr{display:flex;gap:1.5rem;align-items:center;}
+.sclbl{font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.12em;color:var(--ink-dim);min-width:110px;}
+.scval{font-size:.81rem;color:var(--ink);}
+
+/* FOOTER */
+footer{background:var(--ink);}
+.fi-f{max-width:1280px;margin:0 auto;padding:2.5rem 5rem;display:flex;justify-content:space-between;align-items:center;}
+.flog{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:rgba(255,255,255,.65);}
+.fcp{font-family:'Geist Mono',monospace;font-size:.58rem;letter-spacing:.09em;color:rgba(255,255,255,.3);}
+.fls{display:flex;gap:2.5rem;}
+.fls a{font-size:.71rem;color:rgba(255,255,255,.3);text-decoration:none;transition:color .2s;}
+.fls a:hover{color:rgba(255,255,255,.65);}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;}
+.rv.in{opacity:1;transform:none;}
+.rv:nth-child(2){transition-delay:.07s}
+.rv:nth-child(3){transition-delay:.13s}
+.rv:nth-child(4){transition-delay:.19s}
+
+/* Hidden by lang */
+[data-fr],[data-en]{display:none;}
+html[lang=fr] [data-fr]{display:revert;}
+html[lang=en] [data-en]{display:revert;}
+html[lang=fr] [data-fr].lbl{display:inline;}
+html[lang=en] [data-en].lbl{display:inline;}
+html[lang=fr] [data-fr].hb,.hb[data-fr]{display:block;}
+html[lang=en] [data-en].hb,.hb[data-en]{display:block;}
+
+/* Inline spans in mixed elements */
+.t-fr,.t-en{display:none;}
+html[lang=fr] .t-fr{display:inline;}
+html[lang=en] .t-en{display:inline;}
+.b-fr,.b-en{display:none;}
+html[lang=fr] .b-fr{display:block;}
+html[lang=en] .b-en{display:block;}
+
+@media(max-width:1024px){
+  .ni,.hi,.pinn,.sinn,.vinn,.fi-f{padding-left:2rem;padding-right:2rem;}
+  .hi,.pinn,.sh{grid-template-columns:1fr;gap:2.5rem;}
+  .pbi{grid-template-columns:repeat(2,1fr);}
+  .st{grid-template-columns:44px 1fr;}
+  .st .sme{grid-column:2;}
+  .vg{grid-template-columns:repeat(2,1fr);}
+  .roi{grid-template-columns:1fr;gap:2rem;}
+  .ctg{grid-template-columns:1fr;}
+  .ctl{padding:4rem 2rem;}
+  .ctr{padding:4rem 2rem;}
+  .og.c3{grid-template-columns:repeat(2,1fr);}
+  .fr-g{grid-template-columns:1fr;}
+  .nl .cta{display:none;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="ni">
+    <a href="#" class="logo">Nodus<sup>®</sup></a>
+    <div class="nl">
+      <a href="#solution"><span class="t-fr">Solution</span><span class="t-en">Solution</span></a>
+      <a href="#valeur"><span class="t-fr">Valeur</span><span class="t-en">Value</span></a>
+      <a href="#contact"><span class="t-fr">Contact</span><span class="t-en">Contact</span></a>
+      <a href="#contact" class="cta"><span class="t-fr">Demander une démonstration</span><span class="t-en">Request a demonstration</span></a>
+      <div class="lang-toggle">
+        <button class="lt-btn active" onclick="setLang('fr')" id="btn-fr">FR</button>
+        <div class="lt-sep"></div>
+        <button class="lt-btn" onclick="setLang('en')" id="btn-en">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hi">
+    <div>
+      <div class="eye rv">
+        <div class="eye-line"></div>
+        <span class="lbl ac"><span class="t-fr">Reporting réglementaire · Solvabilité II · IFRS 17</span><span class="t-en">Regulatory Reporting · Solvency II · IFRS 17</span></span>
+      </div>
+      <h1 class="ht rv">
+        <span class="t-fr">La conformité<br>réglementaire<br><em>sans la friction.</em></span>
+        <span class="t-en">Regulatory compliance<br>without the<br><em>friction.</em></span>
+      </h1>
+      <p class="hb rv">
+        <span class="t-fr">Nodus automatise l'intégralité du cycle de reporting prudentiel — de l'ingestion des données sources à la transmission au régulateur. Vos analystes de conformité supervisent. L'IA calcule, détecte, valide.</span>
+        <span class="t-en">Nodus automates the entire prudential reporting cycle — from source data ingestion to regulatory transmission. Your compliance analysts supervise. The AI calculates, detects, validates.</span>
+      </p>
+      <div class="ha rv">
+        <a href="#contact" class="btn-p"><span class="t-fr">Demander une démonstration →</span><span class="t-en">Request a demonstration →</span></a>
+        <a href="#solution" class="btn-t"><span class="t-fr">Voir comment ça fonctionne</span><span class="t-en">See how it works</span></a>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="cc">
+        <div style="margin-bottom:1.8rem">
+          <span class="lbl"><span class="t-fr">Coût réel du reporting · Par entité · Par an</span><span class="t-en">True cost of reporting · Per entity · Per year</span></span>
+        </div>
+        <div class="cl"><span class="cn"><span class="t-fr">Équivalents temps plein mobilisés</span><span class="t-en">Full-time equivalents mobilised</span></span><span class="cv r">3–5 FTE</span></div>
+        <div class="cl"><span class="cn"><span class="t-fr">Jours analytiques par cycle</span><span class="t-en">Analytical days per cycle</span></span><span class="cv r">60–80 d</span></div>
+        <div class="cl"><span class="cn"><span class="t-fr">Coût salarial chargé — analyste senior</span><span class="t-en">Fully loaded cost — senior analyst</span></span><span class="cv r">~€95K</span></div>
+        <div class="cl"><span class="cn"><span class="t-fr">Risque de sanction régulatoire</span><span class="t-en">Regulatory penalty exposure</span></span><span class="cv r">≤10% rev.</span></div>
+        <hr class="cd">
+        <div class="cl"><span class="cn"><span class="t-fr">Coût évité avec Nodus</span><span class="t-en">Cost avoided with Nodus</span></span><span class="cv g">–70%</span></div>
+        <p class="cf"><span class="t-fr">Sources : Larson Maddox Compliance Salary Guide Europe 2026 · Dir. Solvabilité II Art. 260 · 15 entretiens terrain responsables conformité assurance</span><span class="t-en">Sources: Larson Maddox Compliance Salary Guide Europe 2026 · Solvency II Directive Art. 260 · 15 field interviews with insurance compliance officers</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="r">
+
+<!-- PROOF BAR -->
+<div class="pb">
+  <div class="pbi">
+    <div class="ps rv"><div class="pn">70<span>%</span></div><div class="pl"><span class="t-fr">d'analyse documentaire automatisée par l'IA</span><span class="t-en">of document analysis automated by AI</span></div></div>
+    <div class="ps rv"><div class="pn">2<span>,400</span></div><div class="pl"><span class="t-fr">assureurs européens soumis à Solvabilité II</span><span class="t-en">European insurers subject to Solvency II</span></div></div>
+    <div class="ps rv"><div class="pn">95<span>K€</span></div><div class="pl"><span class="t-fr">coût annuel moyen d'un analyste conformité senior Europe</span><span class="t-en">average annual cost of a senior compliance analyst in Europe</span></div></div>
+    <div class="ps rv"><div class="pn">100<span>%</span></div><div class="pl"><span class="t-fr">validation humaine maintenue sur chaque soumission</span><span class="t-en">human validation maintained on every submission</span></div></div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="prob" id="probleme">
+  <div class="pinn">
+    <div class="ph rv">
+      <span class="lbl"><span class="t-fr">Le problème</span><span class="t-en">The problem</span></span>
+      <h2 style="margin:1.5rem 0 2rem"><span class="t-fr">Le reporting réglementaire mobilise vos équipes les plus expertes sur des tâches à faible valeur ajoutée.</span><span class="t-en">Regulatory reporting ties up your most skilled teams on low-value-added tasks.</span></h2>
+      <p><span class="t-fr">Solvabilité II et IFRS 17 exigent des rapports prudentiels trimestriels d'une complexité croissante. La consolidation est manuelle. Les risques sont réels et sous-estimés.</span><span class="t-en">Solvency II and IFRS 17 require quarterly prudential reports of growing complexity. Consolidation is manual. The risks are real and consistently underestimated.</span></p>
+    </div>
+    <div class="pitems">
+      <div class="pit rv">
+        <span class="pix lbl">01</span>
+        <div><h4><span class="t-fr">Dispersion des données entre systèmes hétérogènes</span><span class="t-en">Data fragmentation across heterogeneous systems</span></h4><p><span class="t-fr">Vos départements actuariat, comptabilité et finance opèrent sur des systèmes distincts. La consolidation mobilise plusieurs équipes pendant plusieurs semaines — chaque trimestre, depuis zéro.</span><span class="t-en">Your actuarial, accounting and finance departments operate on separate systems. Consolidation ties up multiple teams for several weeks — every quarter, from scratch.</span></p></div>
+      </div>
+      <div class="pit rv">
+        <span class="pix lbl">02</span>
+        <div><h4><span class="t-fr">Risque opérationnel à chaque cycle</span><span class="t-en">Operational risk at every reporting cycle</span></h4><p><span class="t-fr">Une erreur dans un formulaire prudentiel peut déclencher un contrôle ORSA anticipé ou une sanction atteignant 10 % du chiffre d'affaires. La pression sur vos analystes de conformité est structurellement élevée et s'intensifie à chaque exercice.</span><span class="t-en">An error in a prudential form can trigger an early ORSA review or a penalty reaching 10% of revenue. Pressure on your compliance analysts is structurally high and intensifies with every reporting cycle.</span></p></div>
+      </div>
+      <div class="pit rv">
+        <span class="pix lbl">03</span>
+        <div><h4><span class="t-fr">Coût caché des équivalents temps plein</span><span class="t-en">The hidden cost of full-time equivalents</span></h4><p><span class="t-fr">Chaque cycle mobilise 3 à 5 ETP pendant 15 à 20 jours ouvrés. À 95 000 € de coût salarial chargé par analyste senior, le coût réel du reporting dépasse 180 000 € par entité et par an — hors coût de correction post-contrôle.</span><span class="t-en">Each cycle mobilises 3 to 5 FTEs for 15 to 20 working days. At €95,000 fully loaded cost per senior analyst, the true cost of reporting exceeds €180,000 per entity per year — excluding post-review correction costs.</span></p></div>
+      </div>
+      <div class="pit rv">
+        <span class="pix lbl">04</span>
+        <div><h4><span class="t-fr">Pression réglementaire croissante et non-linéaire</span><span class="t-en">Growing and non-linear regulatory pressure</span></h4><p><span class="t-fr">IFRS 17, CSRD, DORA s'ajoutent à Solvabilité II. Le périmètre de conformité s'étend tandis que les ressources spécialisées restent contraintes. Vos équipes ne peuvent pas absorber la prochaine vague réglementaire avec les mêmes méthodes.</span><span class="t-en">IFRS 17, CSRD and DORA are added on top of Solvency II. The compliance perimeter expands while specialised resources remain constrained. Your teams cannot absorb the next regulatory wave with the same methods.</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="r">
+
+<!-- SOLUTION -->
+<section class="sol" id="solution">
+  <div class="sinn">
+    <div class="sh">
+      <div class="rv">
+        <span class="lbl"><span class="t-fr">La solution</span><span class="t-en">The solution</span></span>
+        <h2 style="margin-top:1.5rem"><span class="t-fr">L'IA calcule.<br>Vos analystes décident.</span><span class="t-en">AI calculates.<br>Your analysts decide.</span></h2>
+      </div>
+      <div class="rv"><p><span class="t-fr">Nodus s'intègre à vos systèmes sources existants et automatise l'intégralité du pipeline de données prudentielles. La supervision humaine reste au cœur du processus — augmentée, non remplacée.</span><span class="t-en">Nodus integrates with your existing source systems and automates the entire prudential data pipeline. Human oversight remains at the heart of the process — augmented, not replaced.</span></p></div>
+    </div>
+    <div class="steps">
+      <div class="st rv">
+        <span class="si lbl">01</span>
+        <div class="sm">
+          <h3><span class="t-fr">Ingestion automatisée depuis vos systèmes existants</span><span class="t-en">Automated ingestion from your existing systems</span></h3>
+          <p><span class="t-fr">Connexion native aux systèmes actuariels et comptables via API sécurisée. Les données brutes sont extraites, normalisées et versionnées sans intervention manuelle.</span><span class="t-en">Native connection to actuarial and accounting systems via secure API. Raw data is extracted, normalised and versioned with no manual intervention.</span></p>
+        </div>
+        <div class="sme"><span class="badge">SAP</span><span class="badge">Oracle</span><span class="badge">Prophet</span><span class="badge">ResQ</span><span class="badge">MoSes</span><span class="badge">TAS</span><p class="snote"><span class="t-fr">Piste d'audit complète sur chaque opération de transformation.</span><span class="t-en">Full audit trail on every data transformation operation.</span></p></div>
+      </div>
+      <div class="st rv">
+        <span class="si lbl">02</span>
+        <div class="sm">
+          <h3><span class="t-fr">Calcul et validation par le moteur IA</span><span class="t-en">Calculation and validation by the AI engine</span></h3>
+          <p><span class="t-fr">L'IA applique l'ensemble des règles prudentielles en vigueur — cohérence entre formulaires, seuils réglementaires, calculs de provisions techniques, Best Estimate, ratios de solvabilité. Chaque anomalie est documentée avec sa référence réglementaire exacte et transmise à l'analyste de conformité responsable.</span><span class="t-en">The AI applies all applicable prudential rules — cross-form consistency, regulatory thresholds, technical provisions calculations, Best Estimate, solvency ratios. Every anomaly is documented with its exact regulatory reference and assigned to the responsible compliance analyst.</span></p>
+        </div>
+        <div class="sme"><span class="badge">Solvency II</span><span class="badge">IFRS 17</span><span class="badge">EIOPA Rules</span><p class="snote"><span class="t-fr">Réduction de 70 % du temps d'analyse documentaire. Anomalies détectées : écarts de provisions, ratios de sinistralité, fonds propres, ratios de solvabilité.</span><span class="t-en">70% reduction in document analysis time. Anomalies detected: provision variances, loss ratios, own funds, solvency ratios.</span></p></div>
+      </div>
+      <div class="st rv">
+        <span class="si lbl">03</span>
+        <div class="sm">
+          <h3><span class="t-fr">Génération des formulaires prudentiels au format réglementaire</span><span class="t-en">Generation of prudential forms in regulatory format</span></h3>
+          <p><span class="t-fr">Production automatique des états dans les formats requis par les régulateurs nationaux. Le rapport narratif annuel est pré-généré sur la base des calculs validés.</span><span class="t-en">Automatic production of regulatory forms in the formats required by national supervisors. The annual narrative report is pre-generated based on validated calculations.</span></p>
+        </div>
+        <div class="sme"><span class="badge">XBRL</span><span class="badge">ACPR</span><span class="badge">BaFin</span><span class="badge">CSSF</span><p class="snote"><span class="t-fr">Compatible avec l'ensemble des portails de transmission réglementaires européens.</span><span class="t-en">Compatible with all European regulatory submission portals.</span></p></div>
+      </div>
+    </div>
+    <div class="hv rv">
+      <div class="hvi">④</div>
+      <div>
+        <h4><span class="t-fr">Validation finale par l'analyste de conformité — étape non automatisée par principe</span><span class="t-en">Final validation by the compliance analyst — a step that is not automated by design</span></h4>
+        <p><span class="t-fr">L'analyste de conformité désigné revoit l'ensemble des anomalies détectées, valide les calculs et signe la soumission. Nodus fournit le contexte réglementaire, les calculs contradictoires et les recommandations. La décision finale appartient à votre équipe — conformément aux exigences de gouvernance et aux attentes de votre régulateur.</span><span class="t-en">The designated compliance analyst reviews all detected anomalies, validates the calculations and signs off on the submission. Nodus provides regulatory context, conflicting calculations and recommendations. The final decision belongs to your team — in line with governance requirements and your regulator's expectations.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="r">
+
+<!-- VALUE -->
+<section class="val" id="valeur">
+  <div class="vinn">
+    <div class="vh">
+      <span class="lbl rv"><span class="t-fr">Valeur mesurable</span><span class="t-en">Measurable value</span></span>
+      <h2 class="rv"><span class="t-fr">Ce que vos équipes récupèrent.</span><span class="t-en">What your teams get back.</span></h2>
+      <p class="rv"><span class="t-fr">Gains calculés sur la base des coûts salariaux européens de la conformité assurance et du volume de travail observé sur 15 entretiens terrain.</span><span class="t-en">Gains calculated on the basis of European insurance compliance salary costs and workload observed across 15 field interviews.</span></p>
+    </div>
+    <div class="vg">
+      <div class="vc rv"><div class="vn">70<span>%</span></div><h4><span class="t-fr">Réduction du temps d'analyse documentaire</span><span class="t-en">Reduction in document analysis time</span></h4><p><span class="t-fr">L'IA traite la collecte, la normalisation et la première passe de validation. Vos analystes se concentrent sur l'interprétation et la décision réglementaire.</span><span class="t-en">AI handles collection, normalisation and the first validation pass. Your analysts focus on regulatory interpretation and decision-making.</span></p></div>
+      <div class="vc rv"><div class="vn">–3<span> FTE</span></div><h4><span class="t-fr">Équivalents temps plein réaffectables</span><span class="t-en">Full-time equivalents reassignable</span></h4><p><span class="t-fr">Sur un cycle trimestriel standard, 3 à 4 ETP sont libérés des tâches de consolidation manuelle et réorientés vers des missions à valeur ajoutée.</span><span class="t-en">On a standard quarterly cycle, 3 to 4 FTEs are freed from manual consolidation tasks and redirected to higher-value work.</span></p></div>
+      <div class="vc rv"><div class="vn">0</div><h4><span class="t-fr">Soumission sans anomalie non traitée</span><span class="t-en">Submissions with no unaddressed anomaly</span></h4><p><span class="t-fr">Chaque formulaire transmis au régulateur a fait l'objet d'une vérification systématique par l'IA et d'une validation explicite par l'analyste responsable.</span><span class="t-en">Every form submitted to the regulator has been systematically reviewed by AI and explicitly validated by the responsible analyst.</span></p></div>
+      <div class="vc rv"><div class="vn">100<span>%</span></div><h4><span class="t-fr">Traçabilité et piste d'audit</span><span class="t-en">Traceability and audit trail</span></h4><p><span class="t-fr">Chaque calcul, chaque transformation, chaque décision de validation est horodatée et archivée. Votre dossier ORSA est constitué en temps réel.</span><span class="t-en">Every calculation, every transformation, every validation decision is timestamped and archived. Your ORSA file is built in real time.</span></p></div>
+      <div class="vc rv"><div class="vn">1<span> cycle</span></div><h4><span class="t-fr">Intégration opérationnelle sur un cycle complet</span><span class="t-en">Operational integration within one full cycle</span></h4><p><span class="t-fr">Conçu pour s'intégrer dans votre calendrier réglementaire existant, sans refonte des processus ni migration des systèmes sources.</span><span class="t-en">Designed to integrate into your existing regulatory calendar, without process redesign or source system migration.</span></p></div>
+      <div class="vc rv"><div class="vn">+4<span> scope</span></div><h4><span class="t-fr">Extension à IFRS 17, CSRD, DORA</span><span class="t-en">Extension to IFRS 17, CSRD, DORA</span></h4><p><span class="t-fr">L'architecture Nodus couvre l'ensemble des obligations déclaratives prudentielles européennes. Un seul point d'accès pour votre périmètre de conformité.</span><span class="t-en">The Nodus architecture covers all European prudential reporting obligations. A single access point for your entire compliance perimeter.</span></p></div>
+    </div>
+    <div class="roi rv">
+      <div>
+        <span class="lbl"><span class="t-fr">Calcul du coût évité</span><span class="t-en">Cost avoidance calculation</span></span>
+        <h3><span class="t-fr">Économie annuelle estimée par entité</span><span class="t-en">Estimated annual saving per entity</span></h3>
+        <p><span class="t-fr">Basé sur un département de 6 personnes dont 3 analystes seniors consacrant 40 % de leur temps au reporting réglementaire.</span><span class="t-en">Based on a 6-person department including 3 senior analysts dedicating 40% of their time to regulatory reporting.</span></p>
+      </div>
+      <div>
+        <table class="rt">
+          <tr><td><span class="t-fr">Coût salarial chargé × 3 analystes seniors</span><span class="t-en">Fully loaded cost × 3 senior analysts</span></td><td>€285,000</td></tr>
+          <tr><td><span class="t-fr">Part consacrée au reporting (40 %)</span><span class="t-en">Share allocated to reporting (40%)</span></td><td>€114,000</td></tr>
+          <tr><td><span class="t-fr">Réduction par automatisation IA (70 %)</span><span class="t-en">Reduction through AI automation (70%)</span></td><td>− €79,800</td></tr>
+          <tr><td><span class="t-fr">Coût moyen de correction post-contrôle</span><span class="t-en">Average post-review correction cost</span></td><td>~ €25,000</td></tr>
+          <tr class="tot"><td><span class="t-fr">Économie totale estimée / an</span><span class="t-en">Total estimated saving / year</span></td><td>~ €105,000</td></tr>
+        </table>
+        <p class="roi-fn"><span class="t-fr">Hypothèses : coût salarial chargé moyen analyste conformité senior France/Luxembourg 95 000 € (Larson Maddox 2026) · 15 entretiens terrain · 4 cycles annuels. Indicatif — analyse personnalisée lors de la démonstration.</span><span class="t-en">Assumptions: average fully loaded cost senior compliance analyst France/Luxembourg €95,000 (Larson Maddox 2026) · 15 field interviews · 4 annual cycles. Indicative — personalised analysis provided during the demonstration.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="r">
+
+<!-- CONTACT -->
+<section class="ctsec" id="contact">
+  <div class="ctg">
+    <div class="ctl">
+      <div>
+        <span class="lbl" style="color:rgba(255,255,255,.28)"><span class="t-fr">Démonstration</span><span class="t-en">Demonstration</span></span>
+        <h2><span class="t-fr">Parlons de votre <em>organisation.</em></span><span class="t-en">Let's talk about your <em>organisation.</em></span></h2>
+        <p class="ctb"><span class="t-fr">Un interlocuteur Nodus vous contacte pour une démonstration adaptée à votre contexte réglementaire, votre architecture de données et votre périmètre de conformité.</span><span class="t-en">A Nodus representative will contact you for a demonstration tailored to your regulatory context, data architecture and compliance perimeter.</span></p>
+        <div class="coms">
+          <div class="com"><div class="com-dot"></div><div><strong><span class="t-fr">Démonstration sur données réelles</span><span class="t-en">Demonstration on real data</span></strong><span><span class="t-fr">Nous préparons la démonstration sur votre périmètre réglementaire spécifique</span><span class="t-en">We prepare the demonstration for your specific regulatory perimeter</span></span></div></div>
+          <div class="com"><div class="com-dot"></div><div><strong><span class="t-fr">Interlocuteur spécialisé assurance</span><span class="t-en">Insurance-specialist contact</span></strong><span><span class="t-fr">Expertise prudentielle, pas un profil commercial généraliste</span><span class="t-en">Prudential expertise, not a generalist sales profile</span></span></div></div>
+          <div class="com"><div class="com-dot"></div><div><strong><span class="t-fr">Analyse de coût personnalisée</span><span class="t-en">Personalised cost analysis</span></strong><span><span class="t-fr">Modélisation du coût évité sur la base de la taille réelle de votre département conformité</span><span class="t-en">Cost avoidance modelling based on the actual size of your compliance department</span></span></div></div>
+        </div>
+      </div>
+      <div class="ctfoot">NODUS REGTECH · LUXEMBOURG · PARIS · © 2026</div>
+    </div>
+
+    <div class="ctr">
+      <span class="lbl"><span class="t-fr">Votre demande</span><span class="t-en">Your request</span></span>
+      <div class="fp">
+        <div class="fps on" id="fp1"><div class="fpd">1</div><span class="fpl"><span class="t-fr">Organisation</span><span class="t-en">Organisation</span></span></div>
+        <div class="fpl-c"></div>
+        <div class="fps" id="fp2"><div class="fpd">2</div><span class="fpl"><span class="t-fr">Contexte</span><span class="t-en">Context</span></span></div>
+        <div class="fpl-c"></div>
+        <div class="fps" id="fp3"><div class="fpd">3</div><span class="fpl"><span class="t-fr">Coordonnées</span><span class="t-en">Details</span></span></div>
+      </div>
+
+      <!-- S1 -->
+      <div class="fs on" id="fs1">
+        <h2 class="fst"><span class="t-fr">Votre organisation</span><span class="t-en">Your organisation</span></h2>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Type d'entité <span class="req">*</span></span><span class="t-en">Entity type <span class="req">*</span></span></label>
+          <div class="og c3" id="g-ent">
+            <div class="oi" data-v="mutuelle" onclick="selO(this,'g-ent')"><div class="oi-ico">🏛</div><div class="oi-t"><span class="t-fr">Mutuelle</span><span class="t-en">Mutual insurer</span></div><div class="oi-s"><span class="t-fr">&lt; 500 M€ de bilan</span><span class="t-en">&lt; €500M balance sheet</span></div></div>
+            <div class="oi" data-v="assureur" onclick="selO(this,'g-ent')"><div class="oi-ico">🏢</div><div class="oi-t"><span class="t-fr">Assureur</span><span class="t-en">Insurer</span></div><div class="oi-s"><span class="t-fr">Vie, IARD, mixte</span><span class="t-en">Life, P&C, composite</span></div></div>
+            <div class="oi" data-v="groupe" onclick="selO(this,'g-ent')"><div class="oi-ico">🌐</div><div class="oi-t"><span class="t-fr">Groupe / Holding</span><span class="t-en">Group / Holding</span></div><div class="oi-s"><span class="t-fr">Multi-entités</span><span class="t-en">Multi-entity</span></div></div>
+            <div class="oi" data-v="reassureur" onclick="selO(this,'g-ent')"><div class="oi-ico">🔄</div><div class="oi-t"><span class="t-fr">Réassureur</span><span class="t-en">Reinsurer</span></div><div class="oi-s"><span class="t-fr">Captive incluse</span><span class="t-en">Captive included</span></div></div>
+            <div class="oi" data-v="filiale" onclick="selO(this,'g-ent')"><div class="oi-ico">📌</div><div class="oi-t"><span class="t-fr">Filiale</span><span class="t-en">Subsidiary</span></div><div class="oi-s"><span class="t-fr">Entité d'un grand groupe</span><span class="t-en">Entity within a large group</span></div></div>
+            <div class="oi" data-v="conseil" onclick="selO(this,'g-ent')"><div class="oi-ico">💼</div><div class="oi-t"><span class="t-fr">Cabinet conseil</span><span class="t-en">Advisory firm</span></div><div class="oi-s"><span class="t-fr">Pour le compte de clients</span><span class="t-en">On behalf of clients</span></div></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Fonction <span class="req">*</span></span><span class="t-en">Role <span class="req">*</span></span></label>
+          <div class="pr-w" id="g-role">
+            <div class="pr" data-v="cro" onclick="selP(this,'g-role')"><div class="p-ico">⚖️</div><div><div class="p-t"><span class="t-fr">Directeur des Risques / CRO</span><span class="t-en">Chief Risk Officer / CRO</span></div><div class="p-d"><span class="t-fr">Pilotage ORSA, supervision du dispositif prudentiel, relation régulateur</span><span class="t-en">ORSA oversight, prudential framework supervision, regulator relationship</span></div></div><div class="p-ck">✓</div></div>
+            <div class="pr" data-v="conform" onclick="selP(this,'g-role')"><div class="p-ico">📋</div><div><div class="p-t"><span class="t-fr">Responsable Conformité</span><span class="t-en">Head of Compliance</span></div><div class="p-d"><span class="t-fr">Production des états prudentiels, coordination actuariat et comptabilité</span><span class="t-en">Production of prudential statements, actuarial and accounting coordination</span></div></div><div class="p-ck">✓</div></div>
+            <div class="pr" data-v="actua" onclick="selP(this,'g-role')"><div class="p-ico">📐</div><div><div class="p-t"><span class="t-fr">Directeur Actuariat</span><span class="t-en">Chief Actuary</span></div><div class="p-d"><span class="t-fr">Calcul des provisions techniques, Best Estimate, validation des modèles</span><span class="t-en">Technical provisions calculation, Best Estimate, model validation</span></div></div><div class="p-ck">✓</div></div>
+            <div class="pr" data-v="daf" onclick="selP(this,'g-role')"><div class="p-ico">💰</div><div><div class="p-t"><span class="t-fr">Directeur Financier / DAF</span><span class="t-en">Chief Financial Officer / CFO</span></div><div class="p-d"><span class="t-fr">Reporting IFRS 17, supervision des états financiers réglementaires</span><span class="t-en">IFRS 17 reporting, oversight of regulatory financial statements</span></div></div><div class="p-ck">✓</div></div>
+            <div class="pr" data-v="dsi" onclick="selP(this,'g-role')"><div class="p-ico">⚙️</div><div><div class="p-t"><span class="t-fr">Directeur des Systèmes d'Information</span><span class="t-en">Chief Information Officer / CIO</span></div><div class="p-d"><span class="t-fr">Architecture de données, intégration des systèmes sources, gouvernance data</span><span class="t-en">Data architecture, source system integration, data governance</span></div></div><div class="p-ck">✓</div></div>
+            <div class="pr" data-v="dir" onclick="selP(this,'g-role')"><div class="p-ico">👤</div><div><div class="p-t"><span class="t-fr">Dirigeant exécutif</span><span class="t-en">Executive leader</span></div><div class="p-d"><span class="t-fr">Directeur Général, membre du Comité Exécutif</span><span class="t-en">CEO, Managing Director, Executive Committee member</span></div></div><div class="p-ck">✓</div></div>
+          </div>
+        </div>
+        <div class="fr-g">
+          <div class="fg">
+            <label class="fl"><span class="t-fr">Pays <span class="req">*</span></span><span class="t-en">Country <span class="req">*</span></span></label>
+            <select class="fsel">
+              <option value=""><span class="t-fr">Sélectionner…</span><span class="t-en">Select…</span></option>
+              <option>France</option><option>Luxembourg</option><option>Belgium</option><option>Germany</option><option>Switzerland</option><option>Netherlands</option><option>Ireland</option><option>Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl"><span class="t-fr">Bilan consolidé</span><span class="t-en">Consolidated balance sheet</span></label>
+            <select class="fsel">
+              <option value=""><span class="t-fr">Sélectionner…</span><span class="t-en">Select…</span></option>
+              <option>&lt; €500M</option><option>€500M — €2Bn</option><option>€2Bn — €10Bn</option><option>&gt; €10Bn</option>
+            </select>
+          </div>
+        </div>
+        <div class="fbr"><button class="fbn" onclick="gs(2)"><span class="t-fr">Continuer →</span><span class="t-en">Continue →</span></button></div>
+      </div>
+
+      <!-- S2 -->
+      <div class="fs" id="fs2">
+        <h2 class="fst"><span class="t-fr">Contexte réglementaire</span><span class="t-en">Regulatory context</span></h2>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Périmètre réglementaire <span class="req">*</span></span><span class="t-en">Regulatory perimeter <span class="req">*</span></span></label>
+          <div class="scg" id="g-scope">
+            <div class="sci sel" onclick="togSc(this)"><div class="scb">✓</div><div><div class="sc-t">Solvency II</div><div class="sc-d"><span class="t-fr">Formulaires prudentiels trimestriels et annuels</span><span class="t-en">Quarterly and annual prudential forms</span></div></div></div>
+            <div class="sci" onclick="togSc(this)"><div class="scb">✓</div><div><div class="sc-t">IFRS 17</div><div class="sc-d"><span class="t-fr">Groupes de contrats, marge de service contractuelle</span><span class="t-en">Contract groups, contractual service margin</span></div></div></div>
+            <div class="sci" onclick="togSc(this)"><div class="scb">✓</div><div><div class="sc-t">CSRD</div><div class="sc-d"><span class="t-fr">Reporting de durabilité</span><span class="t-en">Sustainability reporting</span></div></div></div>
+            <div class="sci" onclick="togSc(this)"><div class="scb">✓</div><div><div class="sc-t">DORA</div><div class="sc-d"><span class="t-fr">Résilience opérationnelle numérique</span><span class="t-en">Digital operational resilience</span></div></div></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Systèmes actuariels et comptables</span><span class="t-en">Actuarial and accounting systems</span></label>
+          <div class="tg-g" id="g-sys">
+            <div class="tg" onclick="togT(this)">SAP</div><div class="tg" onclick="togT(this)">Oracle Financials</div><div class="tg" onclick="togT(this)">Prophet</div><div class="tg" onclick="togT(this)">ResQ</div><div class="tg" onclick="togT(this)">MoSes</div><div class="tg" onclick="togT(this)">Igloo</div><div class="tg" onclick="togT(this)">Towers Watson TAS</div><div class="tg" onclick="togT(this)">Wolters Kluwer OneSumX</div><div class="tg" onclick="togT(this)">Moody's Analytics</div><div class="tg" onclick="togT(this)">Excel / Manual</div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Taille du département conformité</span><span class="t-en">Compliance department size</span></label>
+          <div class="og c2" id="g-dept">
+            <div class="oi" data-v="1-3" onclick="selO(this,'g-dept')"><div class="oi-t">1 — 3 <span class="t-fr">personnes</span><span class="t-en">people</span></div><div class="oi-s"><span class="t-fr">Structure légère</span><span class="t-en">Lean structure</span></div></div>
+            <div class="oi" data-v="4-8" onclick="selO(this,'g-dept')"><div class="oi-t">4 — 8 <span class="t-fr">personnes</span><span class="t-en">people</span></div><div class="oi-s"><span class="t-fr">Département dédié</span><span class="t-en">Dedicated department</span></div></div>
+            <div class="oi" data-v="9-20" onclick="selO(this,'g-dept')"><div class="oi-t">9 — 20 <span class="t-fr">personnes</span><span class="t-en">people</span></div><div class="oi-s"><span class="t-fr">Équipe structurée</span><span class="t-en">Structured team</span></div></div>
+            <div class="oi" data-v="20+" onclick="selO(this,'g-dept')"><div class="oi-t"><span class="t-fr">Plus de 20 personnes</span><span class="t-en">More than 20 people</span></div><div class="oi-s"><span class="t-fr">Département étendu</span><span class="t-en">Extended department</span></div></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Jours ouvrés mobilisés par cycle de reporting</span><span class="t-en">Working days mobilised per reporting cycle</span></label>
+          <div class="slw">
+            <div class="slvr"><span class="slv" id="slV">15</span><span class="slu"><span class="t-fr">jours / cycle trimestriel</span><span class="t-en">days / quarterly cycle</span></span></div>
+            <input type="range" class="fsl" id="sl" min="1" max="60" value="15" oninput="document.getElementById('slV').textContent=this.value">
+            <div class="sle"><span>1</span><span>30</span><span>60+</span></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Priorité principale</span><span class="t-en">Main priority</span></label>
+          <div class="tg-g" id="g-prio">
+            <div class="tg" onclick="selT(this,'g-prio')"><span class="t-fr">Réduire le coût ETP</span><span class="t-en">Reduce FTE cost</span></div>
+            <div class="tg" onclick="selT(this,'g-prio')"><span class="t-fr">Éliminer le risque d'erreur</span><span class="t-en">Eliminate error risk</span></div>
+            <div class="tg" onclick="selT(this,'g-prio')"><span class="t-fr">Préparer un contrôle ORSA</span><span class="t-en">Prepare an ORSA review</span></div>
+            <div class="tg" onclick="selT(this,'g-prio')"><span class="t-fr">Absorber IFRS 17</span><span class="t-en">Absorb IFRS 17</span></div>
+            <div class="tg" onclick="selT(this,'g-prio')"><span class="t-fr">Consolidation multi-entités</span><span class="t-en">Multi-entity consolidation</span></div>
+            <div class="tg" onclick="selT(this,'g-prio')"><span class="t-fr">Gouvernance data</span><span class="t-en">Data governance</span></div>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Contexte ou question spécifique</span><span class="t-en">Context or specific question</span></label>
+          <textarea class="fta" rows="3" id="msg-ta"></textarea>
+        </div>
+        <div class="fbr"><button class="fbb" onclick="gs(1)">← <span class="t-fr">Retour</span><span class="t-en">Back</span></button><button class="fbn" onclick="gs(3)"><span class="t-fr">Continuer →</span><span class="t-en">Continue →</span></button></div>
+      </div>
+
+      <!-- S3 -->
+      <div class="fs" id="fs3">
+        <h2 class="fst"><span class="t-fr">Vos coordonnées</span><span class="t-en">Your details</span></h2>
+        <div class="fr-g">
+          <div class="fg"><label class="fl"><span class="t-fr">Prénom <span class="req">*</span></span><span class="t-en">First name <span class="req">*</span></span></label><input type="text" class="fi" id="fn" placeholder="Jean / John"></div>
+          <div class="fg"><label class="fl"><span class="t-fr">Nom <span class="req">*</span></span><span class="t-en">Last name <span class="req">*</span></span></label><input type="text" class="fi" placeholder="Dupont / Smith"></div>
+        </div>
+        <div class="fg"><label class="fl"><span class="t-fr">Adresse email professionnelle <span class="req">*</span></span><span class="t-en">Professional email address <span class="req">*</span></span></label><input type="email" class="fi" id="em" placeholder="name@company.com"></div>
+        <div class="fr-g">
+          <div class="fg"><label class="fl"><span class="t-fr">Société <span class="req">*</span></span><span class="t-en">Company <span class="req">*</span></span></label><input type="text" class="fi" placeholder="Company name"></div>
+          <div class="fg"><label class="fl"><span class="t-fr">Téléphone direct</span><span class="t-en">Direct phone</span></label><input type="tel" class="fi" placeholder="+33 1 00 00 00 00"></div>
+        </div>
+        <div class="fg">
+          <label class="fl"><span class="t-fr">Horizon de projet</span><span class="t-en">Project horizon</span></label>
+          <div class="tg-g" id="g-hor">
+            <div class="tg" onclick="selT(this,'g-hor')"><span class="t-fr">Prochain cycle (urgent)</span><span class="t-en">Next cycle (urgent)</span></div>
+            <div class="tg" onclick="selT(this,'g-hor')"><span class="t-fr">Avant fin d'exercice</span><span class="t-en">Before year-end</span></div>
+            <div class="tg" onclick="selT(this,'g-hor')"><span class="t-fr">Semestre prochain</span><span class="t-en">Next half-year</span></div>
+            <div class="tg" onclick="selT(this,'g-hor')"><span class="t-fr">Phase d'exploration</span><span class="t-en">Exploration phase</span></div>
+          </div>
+        </div>
+        <div class="fg"><div class="conr"><input type="checkbox" id="con"><span><span class="t-fr">J'accepte que Nodus utilise ces informations pour traiter ma demande. Aucune donnée n'est transmise à des tiers.</span><span class="t-en">I agree that Nodus may use this information to process my request. No data is shared with third parties.</span></span></div></div>
+        <div class="fbr"><button class="fbb" onclick="gs(2)">← <span class="t-fr">Retour</span><span class="t-en">Back</span></button><button class="fbs" onclick="sub()" id="sb"><span class="t-fr">Envoyer la demande</span><span class="t-en">Send request</span></button></div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="fsucc" id="fsucc">
+        <div class="sck">✓</div>
+        <h2 class="sct"><span class="t-fr">Demande enregistrée.</span><span class="t-en">Request received.</span></h2>
+        <p class="scp"><span class="t-fr">Un interlocuteur Nodus spécialisé en conformité assurance vous contactera pour convenir d'une démonstration adaptée à votre périmètre réglementaire.</span><span class="t-en">A Nodus specialist in insurance compliance will contact you to arrange a demonstration tailored to your regulatory perimeter.</span></p>
+        <div class="scm">
+          <div class="scr"><span class="sclbl"><span class="t-fr">PROCHAINE ÉTAPE</span><span class="t-en">NEXT STEP</span></span><span class="scval"><span class="t-fr">Entretien de qualification — 30 minutes</span><span class="t-en">Qualification call — 30 minutes</span></span></div>
+          <div class="scr"><span class="sclbl"><span class="t-fr">DÉLAI</span><span class="t-en">TIMEFRAME</span></span><span class="scval"><span class="t-fr">Sous 48 heures ouvrées</span><span class="t-en">Within 48 business hours</span></span></div>
+          <div class="scr"><span class="sclbl">CONTACT</span><span class="scval">contact@nodus.io</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fi-f">
+    <div class="flog">Nodus</div>
+    <div class="fls">
+      <a href="#"><span class="t-fr">Politique de confidentialité</span><span class="t-en">Privacy policy</span></a>
+      <a href="#"><span class="t-fr">Mentions légales</span><span class="t-en">Legal notice</span></a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="fcp">© 2026 NODUS REGTECH · LUXEMBOURG · PARIS</div>
+  </div>
+</footer>
+
+<script>
+// Language
+function setLang(l){
+  document.documentElement.lang=l;
+  document.getElementById('btn-fr').classList.toggle('active',l==='fr');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+  // Update textarea placeholder
+  const ta=document.getElementById('msg-ta');
+  if(ta) ta.placeholder=l==='fr'?'Architecture de données actuelle, fréquence des corrections post-soumission, calendrier de projet…':'Current data architecture, frequency of post-submission corrections, project timeline…';
+  localStorage.setItem('nodus-lang',l);
+}
+// Restore preference
+const saved=localStorage.getItem('nodus-lang');
+if(saved) setLang(saved); else setLang('fr');
+
+// Nav scroll
+window.addEventListener('scroll',()=>{
+  document.querySelector('nav').style.borderBottomColor=window.scrollY>20?'rgba(13,15,20,.15)':'rgba(13,15,20,.08)';
+});
+
+// Reveal
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.07});
+document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
+
+// Form
+let stp=1;
+function gs(n){
+  document.getElementById('fs'+stp).classList.remove('on');
+  document.getElementById('fp'+stp).classList.remove('on');
+  stp=n;
+  document.getElementById('fs'+n).classList.add('on');
+  document.getElementById('fp'+n).classList.add('on');
+  document.querySelector('.ctr').scrollTo({top:0,behavior:'smooth'});
+}
+function selO(el,g){document.querySelectorAll('#'+g+' .oi').forEach(i=>i.classList.remove('sel'));el.classList.add('sel');}
+function selP(el,g){document.querySelectorAll('#'+g+' .pr').forEach(i=>i.classList.remove('sel'));el.classList.add('sel');}
+function togSc(el){el.classList.toggle('sel');el.querySelector('.scb').textContent=el.classList.contains('sel')?'✓':'';}
+function togT(el){el.classList.toggle('sel');}
+function selT(el,g){document.querySelectorAll('#'+g+' .tg').forEach(t=>t.classList.remove('sel'));el.classList.add('sel');}
+function sub(){
+  const lang=document.documentElement.lang;
+  const ok=document.getElementById('con').checked&&document.getElementById('em').value&&document.getElementById('fn').value;
+  if(!ok){
+    const b=document.getElementById('sb');
+    const orig=b.innerHTML;
+    b.innerHTML=lang==='fr'?'Veuillez compléter les champs requis':'Please complete the required fields';
+    b.style.background='#8b2020';
+    setTimeout(()=>{b.innerHTML=orig;b.style.background='';},2200);
+    return;
+  }
+  document.getElementById('fs3').classList.remove('on');
+  document.getElementById('fsucc').classList.add('on');
+}
+</script>
+</body>
+</html>
